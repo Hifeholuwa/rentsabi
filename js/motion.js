@@ -1,4 +1,6 @@
 // The hero story and the scroll animations. Decoration only: the check works without this file.
+import { phone, scenes } from './swipe.js';
+
 const root = document.documentElement;
 
 function heroStory() {
@@ -82,10 +84,15 @@ function splitHeadings() {
 function shout() {
   const section = document.querySelector('.shout');
   if (!section) return;
+  const scene = scenes(section, 3);
   let queued = false;
   const update = () => {
     queued = false;
     const { top, height } = section.getBoundingClientRect();
+    if (phone.matches) {
+      section.dataset.line = top > innerHeight * 0.55 ? '' : scene();
+      return;
+    }
     const p = -top / (height - innerHeight);
     section.dataset.line = top > innerHeight * 0.55 ? '' : p < 0.34 ? 0 : p < 0.7 ? 1 : 2;
   };
@@ -106,18 +113,45 @@ function caseStory() {
   const people = document.getElementById('crowd-n');
   const lost = document.getElementById('lost-n');
   const part = (value, from, to) => Math.max(0, Math.min(1, (value - from) / (to - from)));
-  let queued = false;
-  const update = () => {
-    queued = false;
-    const { top, height } = section.getBoundingClientRect();
-    if (top > innerHeight || top + height < 0) return;
-    const p = part(-top, 0, height - innerHeight);
-    section.dataset.beat = p < 0.27 ? 0 : p < 0.68 ? 1 : 2;
+  const scene = scenes(section, 3);
+  const draw = (p) => {
     section.style.setProperty('--p', p.toFixed(3));
     const paid = Math.max(1, Math.round(part(p, 0.3, 0.6) * 13));
     people.textContent = paid;
     crowd.forEach((person, i) => person.classList.toggle('paid', i < paid));
     lost.textContent = Math.round(part(p, 0.66, 0.86) * 35);
+  };
+  // On a phone a swipe picks the scene, then the numbers count up by themselves.
+  const HOLD = [0, 0.62, 0.9];
+  let at = 0;
+  let running = 0;
+  const playTo = (goal) => {
+    cancelAnimationFrame(running);
+    const from = at;
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / 1100);
+      at = from + (goal - from) * t;
+      draw(at);
+      if (t < 1) running = requestAnimationFrame(step);
+    };
+    running = requestAnimationFrame(step);
+  };
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const { top, height } = section.getBoundingClientRect();
+    if (top > innerHeight || top + height < 0) return;
+    if (phone.matches) {
+      const beat = String(scene());
+      if (section.dataset.beat === beat) return;
+      section.dataset.beat = beat;
+      playTo(HOLD[beat]);
+      return;
+    }
+    const p = part(-top, 0, height - innerHeight);
+    section.dataset.beat = p < 0.27 ? 0 : p < 0.68 ? 1 : 2;
+    draw(p);
   };
   addEventListener('scroll', () => {
     if (!queued) requestAnimationFrame(update);
