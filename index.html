@@ -55,27 +55,74 @@
     <noscript><p class="note">The check needs JavaScript. You can still use the <a href="checklist.html">checklist</a> without it.</p></noscript>
   </div>
 
-  <div class="shout" aria-hidden="true"><p>Pay now, view later</p><p>Somebody is coming by 4pm</p></div>
+  <section class="shout" aria-label="What a scammer says">
+    <div class="shout-in">
+      <p class="shout-top">If the agent says</p>
+      <p class="shout-line"><span>Pay now,</span> <span>view</span> <span>later</span></p>
+      <p class="shout-line red"><span>Somebody</span> <span>is coming</span> <span>by 4pm</span></p>
+      <p class="shout-line"><span>Relax.</span> <span>Check</span> <span>first</span></p>
+      <div class="actors" aria-hidden="true"><div class="person agent" data-pose="10"><i></i></div><div class="person agent" data-pose="14"><i></i></div><div class="person emeka" data-pose="14"><i></i></div></div>
+    </div>
+  </section>
 
   <form id="check" autocomplete="off">
     <section class="wrap paste" aria-labelledby="msg-h">
-      <canvas class="chrome" id="key" data-chrome="key" aria-hidden="true"></canvas>
-      <h2 id="msg-h">Paste the agent’s <em>message</em></h2>
-      <p class="rise">We’ll look for warning signs and fill in some answers for you.</p>
-      <div class="pad rise" id="pad">
-        <label class="sr" for="message">Message from WhatsApp, Facebook or SMS (optional)</label>
-        <textarea id="message" rows="5" maxlength="5000" placeholder="Paste a WhatsApp, Facebook or SMS message" aria-describedby="msg-p"></textarea>
-        <div class="pad-row">
-          <button class="text" type="button" id="example">Try an example</button>
-          <button class="btn" type="button" id="scan">Find warning signs</button>
+      <div class="paste-text">
+        <h2 id="msg-h">Paste the agent’s <em>message</em></h2>
+        <p class="rise">Watch how it works, then try it with your own.</p>
+        <ol class="steps" id="steps">
+          <li><button type="button"><i></i><span><b>1</b> Copy what the agent sent you</span></button></li>
+          <li><button type="button"><i></i><span><b>2</b> We light up the red flags</span></button></li>
+          <li><button type="button"><i></i><span><b>3</b> Answer 12 quick questions</span></button></li>
+          <li><button type="button"><i></i><span><b>4</b> Know if you should pay</span></button></li>
+        </ol>
+        <button class="text" type="button" id="demo-toggle" hidden>Pause the demo</button>
+      </div>
+      <div class="phone-side">
+        <canvas class="chrome" id="key" data-chrome="key" aria-hidden="true"></canvas>
+        <div class="phone" id="phone">
+          <div class="screen">
+            <div class="demo" id="demo" data-step="1" aria-hidden="true">
+              <div class="chat-top"><span class="face"></span><p>Sharp-Sharp<small>online</small></p><b class="count"></b></div>
+              <div class="log">
+                <p class="msg">Fine 2-bed in Yaba. ₦600k only!</p>
+                <p class="msg key-msg"><mark>Someone is paying by 4pm.</mark> Drop a <mark>small fee to hold it</mark> before inspection.</p>
+                <span class="dots"><i></i><i></i><i></i></span>
+                <span class="copied">Copied</span>
+              </div>
+              <div class="mini-ask">
+                <p>Have they shown proof that they own the home?</p>
+                <div class="mini-opts"><span>Yes</span><span class="pick">No</span><span>Not sure</span></div>
+                <div class="mini-cast"><div class="person emeka" data-pose="8"><i></i><p class="say">Where is the letter?</p></div><div class="person agent" data-pose="11"><i></i><p class="say">I swear, it’s mine!</p></div></div>
+              </div>
+              <div class="mini-end">
+                <p>Don’t pay yet</p>
+                <div class="mini-cast"><div class="person emeka" data-pose="6"><i></i></div><div class="slipper"></div><div class="person agent" data-pose="6"><i></i><p class="say">Yeeee!</p></div></div>
+              </div>
+              <span class="finger"></span>
+            </div>
+            <div class="own" id="own" aria-hidden="true">
+              <div class="chat-top"><span class="face"></span><p>The agent<small>said</small></p><b class="count" id="own-count"></b></div>
+              <p class="msg" id="mirror"></p>
+            </div>
+            <span class="beam" aria-hidden="true"></span>
+          </div>
+          <div class="pad" id="pad">
+            <label class="sr" for="message">Message from WhatsApp, Facebook or SMS (optional)</label>
+            <textarea id="message" rows="2" maxlength="5000" placeholder="Paste the message here" aria-describedby="msg-p"></textarea>
+            <div class="pad-row">
+              <button class="text" type="button" id="example">Try an example</button>
+              <button class="btn" type="button" id="scan">Check it</button>
+            </div>
+          </div>
         </div>
       </div>
       <div class="found-list">
         <p id="scan-status" class="status" role="status"></p>
-        <ul id="finds"></ul>
+        <ul id="finds" class="sr"></ul>
         <button class="btn" type="button" id="go" hidden>Continue to the questions</button>
+        <p class="fine" id="msg-p">Read on your device only. Never sent or saved. <a href="#quiz" id="jump">I don’t have a message</a></p>
       </div>
-      <p class="fine rise" id="msg-p">Read on your device only. Never sent or saved. <a href="#quiz" id="jump">I don’t have a message</a></p>
     </section>
 
     <section id="quiz" class="quiz" data-step="ask" aria-labelledby="q-h">

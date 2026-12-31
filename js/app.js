@@ -1,6 +1,7 @@
 import { SIGNS, assess, scanMessage, agentQuestions, shareText } from './rules.js';
 import { reveal } from './motion.js';
-import { react, idle, ending } from './cast.js';
+import { react, idle, ending, warmUp } from './cast.js';
+import { mirror, highlight, scanning } from './demo.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('check');
@@ -109,7 +110,7 @@ function throwFlag(from, k) {
 function perform(input) {
   const k = kind(SIGNS[current], input.value);
   const run = streak();
-  react(k, run);
+  react(SIGNS[current].id, k);
   throwFlag(input.parentElement, k);
   const combo = $('combo');
   combo.textContent = run > 2 && k !== 'unsure' ? `${run} in a row` : '';
@@ -123,6 +124,8 @@ function show(index, focus = true) {
     card.inert = i !== current;
   });
   update();
+  const answered = kind(SIGNS[current], readAnswers()[SIGNS[current].id]);
+  if (answered) react(SIGNS[current].id, answered);
   if (focus) cards()[current].focus({ preventScroll: true });
 }
 
@@ -137,7 +140,7 @@ function shake() {
 async function advance() {
   const mine = ++job;
   const answer = readAnswers()[SIGNS[current].id];
-  await wait({ flag: 1250, clear: 1050, unsure: 900 }[kind(SIGNS[current], answer)]);
+  await wait({ flag: 1700, clear: 1500, unsure: 1400 }[kind(SIGNS[current], answer)]); // time to read both lines
   if (mine !== job) return;
   if (current === SIGNS.length - 1) finish();
   else show(current + 1);
@@ -150,8 +153,9 @@ function openQuiz(index = 0) {
   quiz.dataset.step = 'ask';
   $('quiz-stage').append(stage);
   delete stage.dataset.level;
-  show(index, false);
   idle();
+  show(index, false);
+  warmUp();
   quiz.scrollIntoView({ block: 'start' });
   cards()[current].focus({ preventScroll: true });
 }
@@ -180,10 +184,11 @@ async function runScan() {
     return;
   }
   status.textContent = 'Reading the message…';
-  $('pad').classList.add('reading');
+  mirror(message);
+  scanning(true);
   $('key').dataset.busy = '';
-  await wait(1500);
-  $('pad').classList.remove('reading');
+  await wait(1700);
+  scanning(false);
   delete $('key').dataset.busy;
   if (mine !== job) return;
 
@@ -195,16 +200,14 @@ async function runScan() {
     note.hidden = false;
   }
   $('key').toggleAttribute('data-hot', found.length > 0);
-  finds.replaceChildren(...found.map(({ quote }, i) => {
-    const item = el('li', { textContent: `“${quote}”` });
-    item.style.setProperty('--n', i);
-    return item;
-  }));
+  highlight(message, found.map(({ quote }) => quote));
+  // The highlights are only visible, so screen readers get the same quotes as a list.
+  finds.replaceChildren(...found.map(({ quote }) => el('li', { textContent: `“${quote}”` })));
   status.textContent = found.length
     ? `${found.length} possible warning ${found.length === 1 ? 'sign' : 'signs'} found. We’ve filled in ${found.length === 1 ? 'that answer' : 'those answers'} for you to check.`
     : 'No common warning phrases found. That doesn’t clear the agent, so please answer the questions.';
   $('go').hidden = false;
-  setTimeout(() => $('go').scrollIntoView({ block: 'center' }), 60);
+  setTimeout(() => $('go').scrollIntoView({ block: 'nearest' }), 60);
   update();
 }
 
@@ -216,6 +219,7 @@ async function typeExample() {
   if (moving) {
     for (let i = 0; i <= EXAMPLE.length; i += 3) {
       box.value = EXAMPLE.slice(0, i);
+      mirror(box.value);
       await wait(16);
       if (mine !== job) return;
     }
@@ -242,9 +246,9 @@ async function finish() {
       if (k === 'flag') {
         $('work-line').textContent = sign.warning;
         shake();
-        react('flag', 1);
-      } else if (k === 'clear') react('clear', 1);
-      await wait(k === 'flag' ? 480 : 190);
+        react(sign.id, k);
+      } else if (k === 'clear' && i % 3 === 0) react(sign.id, k);
+      await wait(k === 'flag' ? 620 : 210);
       if (mine !== job) return;
     }
     await wait(350);
@@ -319,12 +323,17 @@ function renderResult(answers) {
 $('key') ?? $('msg-h').before(el('i', { id: 'key', hidden: true })); // no WebGL
 renderQuestions();
 form.reset();
-show(0, false);
 idle();
+show(0, false);
 
 $('scan').addEventListener('click', runScan);
 $('example').addEventListener('click', typeExample);
-$('message').addEventListener('input', () => { job++; });
+$('message').addEventListener('input', (event) => {
+  job++;
+  scanning(false);
+  delete $('key').dataset.busy;
+  mirror(event.target.value);
+});
 for (const id of ['go', 'jump']) {
   $(id).addEventListener('click', (event) => {
     event.preventDefault();
@@ -358,6 +367,7 @@ form.addEventListener('submit', (event) => {
 $('edit').addEventListener('click', () => openQuiz());
 $('restart').addEventListener('click', () => {
   form.reset();
+  mirror('');
   clearFound();
   $('scan-status').textContent = '';
   $('finds').replaceChildren();

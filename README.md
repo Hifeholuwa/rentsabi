@@ -44,6 +44,7 @@ Plain HTML, CSS and JavaScript, with no build step and no dependencies, so it is
 |---|---|
 | `js/rules.js` | Questions, points, message patterns and scoring |
 | `js/app.js` | The message scan, the questions and the result |
+| `js/demo.js` | The phone: a looping demo, then the renter’s own message being checked |
 | `js/cast.js` | What the two characters do and say after each answer |
 | `js/chrome.js` | The 3D chrome key and coin, drawn live with WebGL |
 | `js/menu.js` | The phone menu |

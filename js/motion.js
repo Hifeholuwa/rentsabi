@@ -78,6 +78,26 @@ function splitHeadings() {
   }
 }
 
+/** The big lines: each one arrives whole and holds for a full screen of scrolling. */
+function shout() {
+  const section = document.querySelector('.shout');
+  if (!section) return;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const { top, height } = section.getBoundingClientRect();
+    const p = -top / (height - innerHeight);
+    section.dataset.line = top > innerHeight * 0.55 ? '' : p < 0.34 ? 0 : p < 0.7 ? 1 : 2;
+  };
+  addEventListener('scroll', () => {
+    if (!queued) requestAnimationFrame(update);
+    queued = true;
+  }, { passive: true });
+  addEventListener('resize', update);
+  section.classList.add('live');
+  update();
+}
+
 /** The case story: the section stays put while scrolling moves it from one fact to the next. */
 function caseStory() {
   const section = document.querySelector('.case');
@@ -109,11 +129,11 @@ function caseStory() {
 }
 
 const watch = new IntersectionObserver((entries) => {
-    for (const { isIntersecting, target } of entries) {
-      if (!isIntersecting) continue;
-      watch.unobserve(target);
-      target.classList.add('in');
-    }
+  for (const { isIntersecting, target } of entries) {
+    if (!isIntersecting) continue;
+    watch.unobserve(target);
+    target.classList.add('in');
+  }
 }, { rootMargin: '0px 0px -8% 0px' });
 
 /** Bring elements in as they scroll into view. */
@@ -124,6 +144,7 @@ export function reveal(nodes) {
 heroStory();
 if (root.classList.contains('motion')) {
   splitHeadings();
+  shout();
   caseStory();
 }
 reveal(document.querySelectorAll('.words, .rise, .cards > li, .links li, .foot-logo'));
