@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en-NG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#b3201a">
+<title>RentSabi: check a house agent before you pay</title>
+<meta name="description" content="Paste an agent’s message, answer a few questions and see the warning signs before you pay rent in Nigeria. Free, with no login.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">RentSabi</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="./" aria-current="page">Check</a></li>
+      <li><a href="checklist.html">Checklist</a></li>
+      <li><a href="help.html">Already paid?</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main">
+  <section class="wall">
+    <div class="wall-in">
+      <h1>Check the agent before you pay</h1>
+      <p class="lead">Answer 12 quick questions about a home you want to rent in Nigeria. See the warning signs, and what to ask next.</p>
+      <p><a class="btn" href="#check">Start the check</a></p>
+      <p class="fine">Free. No login. Your answers stay on this phone or computer.</p>
+    </div>
+  </section>
+
+  <div class="page">
+    <noscript><p class="note">The check needs JavaScript. You can still use the <a href="checklist.html">checklist</a> without it.</p></noscript>
+
+    <form id="check" autocomplete="off">
+      <section class="block" aria-labelledby="msg-h">
+        <h2 id="msg-h">Paste the agent’s message</h2>
+        <p>If you have one, we’ll look for warning signs and fill in some answers for you. If not, go straight to the questions.</p>
+        <label for="message">Message from WhatsApp, Facebook or SMS (optional)</label>
+        <textarea id="message" rows="5" maxlength="5000" aria-describedby="msg-p"></textarea>
+        <p class="fine" id="msg-p">The message is read on your device only. It is never sent or saved.</p>
+        <button class="btn alt" type="button" id="scan">Find warning signs</button>
+        <p id="scan-status" class="status" role="status"></p>
+      </section>
+
+      <section class="block" aria-labelledby="q-h">
+        <h2 id="q-h">Answer what you know</h2>
+        <p>Choose “Not sure” if you haven’t asked yet. We’ll turn it into a question for the agent.</p>
+        <div id="questions"></div>
+      </section>
+
+      <div class="bar">
+        <p id="progress">0 of 12 answered</p>
+        <button class="btn" type="submit">See my result</button>
+      </div>
+    </form>
+
+    <section id="result" class="result" tabindex="-1" aria-labelledby="result-title" hidden>
+      <div id="sign" class="sign">
+        <h2 id="result-title"></h2>
+        <p id="result-summary"></p>
+      </div>
+      <div id="result-body"></div>
+      <div class="actions">
+        <a class="btn" id="share" target="_blank" rel="noopener noreferrer" href="https://wa.me/">Share result on WhatsApp</a>
+        <button class="btn alt" type="button" id="restart">Check another home</button>
+      </div>
+      <p>Next: go through the <a href="checklist.html">checklist before you pay</a>. If money has already gone, see <a href="help.html">what to do now</a>.</p>
+    </section>
+  </div>
+</main>
+<footer class="foot">
+  <p>RentSabi gives guidance, not proof. It can miss a scam, and a genuine agent can show warning signs.</p>
+  <p><a href="about.html#privacy">Privacy</a> <a href="about.html#scoring">How scoring works</a></p>
+</footer>
+</body>
+</html>

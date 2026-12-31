@@ -1,0 +1,102 @@
+/* Look: hand-painted warnings on Nigerian house walls ("This house is not for sale"). */
+@font-face { font-family: "Protest Strike"; src: url("../assets/fonts/protest-strike-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url("../assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url("../assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --paint: #b3201a;
+  --paint-dark: #8c1612;
+  --ink: #16231f;
+  --soft: #4b5b55;
+  --wall: #c6dcd4;
+  --line: #c9d4cf;
+  --edge: #7b8b85;
+  --bg: #f7faf8;
+  --yellow: #ffc629;
+  --sign: "Protest Strike", Impact, sans-serif;
+  --text: "Atkinson", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.55 var(--text); }
+h1, h2, h3 { font-family: var(--sign); font-weight: 400; line-height: 1.1; text-wrap: balance; margin: 0 0 .5em; }
+h1 { font-size: clamp(2.5rem, 11vw, 4.75rem); line-height: 1; }
+h2 { font-size: 1.7rem; }
+h3 { font-size: 1.3rem; margin-top: 1.6em; }
+p { margin: 0 0 1em; }
+a { color: var(--paint-dark); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; background: #fff; padding: 12px; z-index: 5; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; padding: 8px 20px; background: #fff; }
+.brand { display: flex; align-items: center; gap: 10px; font: 1.5rem/1 var(--sign); color: var(--ink); text-decoration: none; min-height: 44px; }
+.top ul { display: flex; flex-wrap: wrap; gap: 0 18px; list-style: none; margin: 0; padding: 0; }
+.top li a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; border-bottom: 3px solid transparent; }
+.top li a:hover, .top li a[aria-current] { border-color: var(--paint); }
+
+/* Cement block wall */
+.wall { background: var(--wall) url("../assets/blocks.svg"); }
+.wall-in { max-width: 1080px; margin: auto; padding: clamp(40px, 8vw, 88px) 20px; }
+.wall h1 { color: var(--paint); max-width: 11ch; transform: rotate(-1.2deg); transform-origin: left; margin-bottom: .45em; }
+.lead { font-size: 1.2rem; max-width: 34em; }
+.fine { font-size: .95rem; color: var(--soft); }
+.wall .fine { color: var(--ink); margin: 0; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 10px 22px; border: 2px solid var(--paint); border-radius: 4px; background: var(--paint); color: #fff; font: 700 1.0625rem/1.2 var(--text); text-decoration: none; cursor: pointer; }
+.btn:hover { background: var(--paint-dark); border-color: var(--paint-dark); }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--ink); }
+.btn.alt:hover { background: var(--ink); color: #fff; }
+
+.page { max-width: 720px; margin: auto; padding: 40px 20px 56px; }
+.block { margin-bottom: 40px; }
+label[for="message"] { font-weight: 700; display: block; margin-bottom: 6px; }
+textarea { display: block; width: 100%; padding: 12px; margin-bottom: 8px; border: 2px solid var(--ink); border-radius: 4px; background: #fff; color: inherit; font: inherit; resize: vertical; }
+.status { font-weight: 700; margin: 12px 0 0; }
+
+fieldset { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 22px 0; min-width: 0; }
+legend { float: left; width: 100%; padding: 0; margin-bottom: 12px; font-weight: 700; }
+.opts { clear: both; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.opts label { position: relative; }
+.opts input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.opts span { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 2px solid var(--edge); border-radius: 4px; background: #fff; }
+.opts label:hover span { border-color: var(--ink); }
+.opts input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 700; }
+.opts input:focus-visible + span { outline: 3px solid var(--paint); outline-offset: 2px; }
+.found { margin: 12px 0 0; padding: 10px 12px; background: #fff0c2; overflow-wrap: anywhere; }
+
+.bar { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 -20px; padding: 10px 20px; background: #fff; border-top: 2px solid var(--ink); }
+.bar p { margin: 0; font-variant-numeric: tabular-nums; }
+
+.result { padding-top: 40px; }
+.result:focus { outline: none; }
+.sign { padding: 28px 24px 14px; border-radius: 4px; background: var(--wall); }
+.sign h2 { font-size: clamp(2.2rem, 9vw, 3.4rem); margin-bottom: .3em; }
+.sign p { font-size: 1.15rem; }
+.sign[data-level="high"] { background: var(--paint); color: #fff; }
+.sign[data-level="caution"] { background: var(--yellow); }
+.sign[data-level="unknown"] { background: var(--ink); color: #fff; }
+.signs { list-style: none; padding: 0; }
+.signs li { padding: 14px 0; border-top: 1px solid var(--line); }
+.signs p { margin: 4px 0 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 36px 0 24px; }
+
+.read h1 { color: var(--paint); font-size: clamp(2.2rem, 8vw, 3.4rem); }
+.read > h2 { margin-top: 1.6em; }
+.read li { margin-bottom: .6em; }
+.ticks { list-style: none; padding: 0; }
+.ticks li { position: relative; padding-left: 34px; }
+.ticks li::before { content: ""; position: absolute; left: 0; top: .2em; width: 18px; height: 18px; border: 2px solid var(--ink); border-radius: 3px; background: #fff; }
+.steps { padding-left: 1.4em; }
+.steps li::marker { font: 1.4rem var(--sign); color: var(--paint); }
+.steps h2 { font-size: 1.4rem; margin: 0 0 .3em; }
+.note { padding: 14px 16px; background: #fff0c2; margin-top: 28px; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 1em; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); }
+
+.foot { padding: 28px 20px; background: var(--ink); color: #fff; }
+.foot p { max-width: 1040px; margin: 0 auto .8em; }
+.foot a { color: #fff; margin-right: 18px; display: inline-flex; align-items: center; min-height: 44px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

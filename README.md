@@ -1,0 +1,60 @@
+# RentSabi
+
+**Check a house agent before you pay.** RentSabi helps renters in Nigeria spot rent scam warning signs before any money moves. It is free, needs no login and is open source.
+
+"Sabi" means "to know" in Nigerian Pidgin.
+
+## The problem
+
+Many renters in Nigeria find homes through WhatsApp, Facebook and informal agents. Published reports describe the same patterns again and again: deposits taken before a viewing, homes that do not exist, and one home rented to many people. In February 2026, police said a woman in Ajah, Lagos had defrauded at least 13 would-be tenants of about ₦35 million over a single duplex. See [the sources](docs/sources.md).
+
+Listing sites that check landlords only cover their own listings. RentSabi works for any offer, wherever the renter found it.
+
+## What it does
+
+1. Reads a pasted message, in English or Pidgin, for common warning phrases.
+2. Asks 12 plain questions. "Not sure" is a valid answer and is never treated as a pass.
+3. Shows a result, the reason for each warning, and questions to send the agent.
+4. Gives a checklist for before payment, and steps to take if money has already gone.
+
+It never says that a person is a scammer, or that an agent or home is safe.
+
+## Privacy
+
+Everything runs in the browser. Messages and answers are not sent or stored, and a content security policy blocks the page from making background connections. See [PRIVACY.md](PRIVACY.md).
+
+## Run it
+
+You need [Node.js](https://nodejs.org) 20 or newer. There is nothing to install.
+
+```
+npm start
+npm test
+```
+
+Then open http://localhost:4173.
+
+## How it is built
+
+Plain HTML, CSS and JavaScript, with no build step and no dependencies, so it loads quickly and is easy to host or copy.
+
+| Path | Purpose |
+|---|---|
+| `js/rules.js` | Questions, points, message patterns and scoring |
+| `js/app.js` | Connects the rules to the page |
+| `tests/` | Tests for the rules |
+| `docs/sources.md` | Where the warning signs come from |
+
+## Limits
+
+The points are our own judgement, based on published reports. They have not yet been validated on a large set of real cases. RentSabi does not check identities, bank accounts or property records, and it is not legal advice.
+
+## Get involved
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md), the [roadmap](ROADMAP.md) and the [impact plan](IMPACT.md). The most useful contributions right now are scam patterns from other states, and translations.
+
+## Licence
+
+Code and text: [MIT](LICENSE). Fonts: SIL Open Font License, in `assets/fonts`.
+
+Created by Ifeoluwa I. Areola. Contact: areolaiifeoluwa@gmail.com

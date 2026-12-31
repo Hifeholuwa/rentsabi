@@ -1,0 +1,14 @@
+{
+  "name": "rentsabi",
+  "version": "0.1.0",
+  "description": "Check a rental offer for scam warning signs before you pay. Built for renters in Nigeria.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Ifeoluwa I. Areola",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test tests/*.test.js"
+  }
+}
