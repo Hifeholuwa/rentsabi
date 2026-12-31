@@ -1,26 +1,36 @@
-// Measures the smart check on made-up messages. Usage: npm run measure -- https://site
+// Measures the smart check on made-up messages, 12 at a time to respect the site's limit.
+// Usage: npm run measure -- https://site 1     (then 2, a minute later)
 // These messages are invented for testing. They are not from, or about, real people.
 import { readFile } from 'node:fs/promises';
 
 const site = new URL(process.argv[2]).origin;
-const cases = JSON.parse(await readFile(new URL('../tests/messages.json', import.meta.url), 'utf8'));
-const pause = (ms) => new Promise((done) => setTimeout(done, ms));
-let caught = 0, expected = 0, extra = 0, cleanWrong = 0, failed = 0;
-const times = [];
+const part = Number(process.argv[3] ?? 1);
+const all = JSON.parse(await readFile(new URL('../tests/messages.json', import.meta.url), 'utf8'));
+const cases = all.slice((part - 1) * 12, part * 12);
+const total = { caught: 0, expected: 0, extra: 0, genuine: 0, wronglyFlagged: 0, noAnswer: 0 };
 
-for (const [i, { text, signs }] of cases.entries()) {
-  if (i) await pause(5200); // stays under the site's own limit of 12 a minute
+async function check({ text, signs }, i) {
   const start = performance.now();
-  const response = await fetch(`${site}/api/read`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: site }, body: JSON.stringify({ text }) });
-  if (!response.ok) { failed++; console.log(`${i + 1}. no answer (${response.status})`); continue; }
-  times.push(performance.now() - start);
-  const got = (await response.json()).signs;
-  const ids = got.map((s) => s.id);
-  const missed = signs.filter((s) => !ids.includes(s));
-  const added = ids.filter((s) => !signs.includes(s));
-  expected += signs.length; caught += signs.length - missed.length; extra += added.length;
-  if (!signs.length && added.length) cleanWrong++;
-  console.log(`${i + 1}. ${missed.length || added.length ? 'CHECK' : 'ok'}${missed.length ? ` missed ${missed}` : ''}${added.length ? ` added ${JSON.stringify(got.filter((s) => added.includes(s.id)))}` : ''}`);
+  let got;
+  try {
+    const response = await fetch(`${site}/api/read`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: site }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(20000) });
+    if (!response.ok) throw new Error(response.status);
+    got = (await response.json()).signs;
+  } catch (error) {
+    total.noAnswer++;
+    console.log(`${i}. no answer: ${error.message}`);
+    return;
+  }
+  const missed = signs.filter((s) => !got.some((g) => g.id === s));
+  const added = got.filter((s) => !signs.includes(s.id));
+  total.expected += signs.length;
+  total.caught += signs.length - missed.length;
+  total.extra += added.length;
+  if (!signs.length) { total.genuine++; if (added.length) total.wronglyFlagged++; }
+  console.log(`${i}. ${missed.length || added.length ? 'CHECK' : 'ok'} ${Math.round(performance.now() - start)} ms${missed.length ? `, missed ${missed}` : ''}${added.length ? `, added ${JSON.stringify(added)}` : ''}`);
 }
-times.sort((a, b) => a - b);
-console.log(`\nCaught ${caught} of ${expected} signs. ${extra} extra. Genuine messages wrongly flagged: ${cleanWrong} of ${cases.filter((c) => !c.signs.length).length}. No answer: ${failed}. Middle time: ${Math.round(times[times.length >> 1] ?? 0)} ms.`);
+
+for (let j = 0; j < cases.length; j += 4) {
+  await Promise.all(cases.slice(j, j + 4).map((c, k) => check(c, (part - 1) * 12 + j + k + 1)));
+}
+console.log(total);

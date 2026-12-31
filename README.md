@@ -46,7 +46,7 @@ Then open http://localhost:4173.
 - Replies are written by people, not by the model.
 - If the model is slow, busy or out of its daily free amount, the page uses the basic check and says so.
 
-It runs in `functions/api/read.js` on Cloudflare Pages with Workers AI. To measure it on made-up messages: `npm run measure -- https://your-site.pages.dev`. The local server has no AI, so it shows the basic check.
+It runs in `functions/api/read.js` on Cloudflare Pages with Workers AI. To measure it on made-up messages: `npm run measure -- https://your-site.pages.dev 1` (then 2 and 3, a minute apart). The local server has no AI, so it shows the basic check.
 
 ## How it is built
 

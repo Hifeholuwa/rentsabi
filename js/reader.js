@@ -15,7 +15,7 @@ export const READABLE = {
   proof: 'admits or shows they cannot prove they own the home or have the landlord’s permission',
   accountMatch: 'the account belongs to someone who is not the landlord or company, such as a friend or relative',
   inspectionFee: 'asks for a fee for inspection, a form, registration or transport',
-  pressure: 'rushes the renter, for example another person is about to pay, or pay today',
+  pressure: 'rushes the renter with a deadline, or with other people who are about to take the home',
   paperwork: 'says there is no receipt or written agreement, or avoids giving one',
 };
 
