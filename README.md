@@ -6,7 +6,7 @@
 
 "Sabi" means "to know" in Nigerian Pidgin.
 
-**Try it: https://hifeholuwa.github.io/rentsabi/**
+**Try it: https://rentsabi.pages.dev/**
 
 ## The problem
 
