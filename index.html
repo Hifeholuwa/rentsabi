@@ -3,19 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#000000">
 <title>RentSabi: check a house agent before you pay</title>
 <meta name="description" content="Paste an agent’s message, answer a few questions and see the warning signs before you pay rent in Nigeria. Free, with no login.">
-<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
+<script src="js/boot.js"></script>
 <script type="module" src="js/app.js"></script>
+<script type="module" src="js/motion.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <a class="brand" href="./" aria-label="RentSabi home"><img src="assets/logo.svg" alt="" width="28" height="28"><span>Rent<b>Sabi</b></span></a>
+  <a class="brand" href="./" aria-label="RentSabi home"><img src="assets/logo.svg" alt="" width="680" height="210"></a>
   <nav aria-label="Main">
     <ul>
       <li><a href="checklist.html">Checklist</a></li>
@@ -26,14 +28,23 @@
   <a class="btn" href="./#check">Check an agent</a>
 </header>
 <main id="main">
-  <section class="hero">
-    <div class="hero-top"><p>For renters<br>in Nigeria</p><p>Free, no login</p></div>
-    <h1>Check before you <em>pay</em></h1>
-    <div class="hero-end">
-      <a class="btn" href="#check">Start the check</a>
-      <a class="peek" href="help.html"><span class="peek-pic"></span><strong>Already paid?</strong><span class="peek-row">What to do now <svg class="arr" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 5v8H5"/></svg></span></a>
-      <p>Your answers stay<br>on this device</p>
+  <section class="hero" data-state="end" data-beat="0">
+    <video muted playsinline preload="none" width="1280" height="720" poster="assets/hero-start.webp" aria-hidden="true" tabindex="-1"><source src="assets/hero.mp4" type="video/mp4"></video>
+    <div class="still"></div>
+    <div class="scrim"></div>
+    <div class="cover"></div>
+    <div class="story">
+      <p data-at="-1"><b>Story, story!</b> Once upon a time in Lagos, Emeka found a fine duplex.</p>
+      <p data-at="0.9">“Pay now,” said Agent Sharp-Sharp. “Somebody is coming by 4pm.”</p>
+      <p data-at="2.5">But the goat knew something Emeka didn’t.</p>
+      <p data-at="4.4"><b>Gbam!</b> The duplex was only paint and plywood.</p>
+      <p data-at="6">And Agent Sharp-Sharp? He don japa.</p>
     </div>
+    <div class="ask">
+      <h1>Check before you pay</h1>
+      <a class="cta" href="#check">Start the check</a>
+    </div>
+    <button class="skip-story" type="button" hidden>Skip the story</button>
   </section>
 
   <div class="wrap">
@@ -45,7 +56,7 @@
           <h2 id="msg-h">Paste the agent’s <em>message</em></h2>
           <p>We’ll look for warning signs and fill in some answers for you. No message? Go straight to the questions.</p>
         </div>
-        <div class="card">
+        <div class="card rise">
           <label for="message">Message from WhatsApp, Facebook or SMS (optional)</label>
           <textarea id="message" rows="6" maxlength="5000" aria-describedby="msg-p"></textarea>
           <p class="fine" id="msg-p">The message is read on your device only. It is never sent or saved.</p>
@@ -111,7 +122,7 @@
   <div class="foot-in">
     <p>RentSabi gives guidance, not proof. It can miss a scam, and a genuine agent can show warning signs.</p>
   </div>
-  <p class="wordmark" aria-hidden="true">RentSabi</p>
+  <div class="foot-logo"><img src="assets/logo.svg" alt="" width="680" height="210" loading="lazy"></div>
 </footer>
 </body>
 </html>

@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="RentSabi"><path d="M32 4 4 27v33h56V27z" fill="#e5121a"/><path d="M21 33h8v27h-8zM35 33h8v27h-8z" fill="#fff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 210" role="img" aria-label="RentSabi">
+<g fill="#fff" fill-rule="evenodd">
+<path d="M0 0H144L164 20V48L148 62L164 100H108L92 72H52V100H0ZM52 27V45H112V27Z"/>
+<path d="M172 0H336V26H224V38H322V62H224V74H336V100H172Z"/>
+<path d="M344 0H402L456 52V0H508V100H450L396 48V100H344Z"/>
+<path d="M516 0H680V30H624V100H572V30H516Z"/>
+</g>
+<g fill="#e5121a" fill-rule="evenodd" transform="translate(0 110)">
+<path d="M20 0H200V27H56V37H180L200 57V80L180 100H0V73H144V63H20L0 43V20Z"/>
+<path d="M270 0H346L408 100H348L339 84H277L268 100H208ZM308 30L324 60H292Z"/>
+<path d="M416 0H592L610 16V38L598 50L616 64V82L596 100H416ZM472 25V38H552V25ZM472 62V75H556V62Z"/>
+<path d="M624 0H680V100H624Z"/>
+</g>
+</svg>

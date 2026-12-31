@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="RentSabi" width="320">
+
 # RentSabi
 
 **Check a house agent before you pay.** RentSabi helps renters in Nigeria spot rent scam warning signs before any money moves. It is free, needs no login and is open source.
@@ -36,12 +38,13 @@ Then open http://localhost:4173.
 
 ## How it is built
 
-Plain HTML, CSS and JavaScript, with no build step and no dependencies, so it loads quickly and is easy to host or copy.
+Plain HTML, CSS and JavaScript, with no build step and no dependencies, so it is easy to host or copy. The opening cartoon is about 1 MB. It is skipped for visitors who turn on reduced motion or data saving, or who are on a 2G connection.
 
 | Path | Purpose |
 |---|---|
 | `js/rules.js` | Questions, points, message patterns and scoring |
 | `js/app.js` | Connects the rules to the page |
+| `js/boot.js`, `js/motion.js` | The opening cartoon and scroll animations (decoration only) |
 | `tests/` | Tests for the rules |
 | `docs/sources.md` | Where the warning signs come from |
 
@@ -55,6 +58,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md), the [roadmap](ROADMAP.md) and the [impa
 
 ## Licence
 
-Code and text: [MIT](LICENSE). Fonts: Sora and Archivo, under the SIL Open Font License, in `assets/fonts`. The design names Akira Expanded first, but it needs its own licence, so its files are not included.
+Code and text: [MIT](LICENSE). Fonts: Sora and Archivo, under the SIL Open Font License, in `assets/fonts`. The design names Akira Expanded first, but it needs its own licence, so its files are not included. The logo is drawn as plain shapes for this project.
+
+The opening cartoon was made with Google Flow, an AI image and video tool, from a story written for RentSabi. Its characters are invented.
 
 Created by Ifeoluwa I. Areola. Contact: areolaiifeoluwa@gmail.com
