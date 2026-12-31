@@ -6,6 +6,8 @@
 
 "Sabi" means "to know" in Nigerian Pidgin.
 
+**Try it: https://hifeholuwa.github.io/rentsabi/**
+
 ## The problem
 
 Many renters in Nigeria find homes through WhatsApp, Facebook and informal agents. Published reports describe the same patterns again and again: deposits taken before a viewing, homes that do not exist, and one home rented to many people. In February 2026, police said a woman in Ajah, Lagos had defrauded at least 13 would-be tenants of about ₦35 million over a single duplex. See [the sources](docs/sources.md).
