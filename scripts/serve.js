@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { onRequestPost } from '../functions/api/read.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const port = Number(process.env.PORT) || 4173;
@@ -18,6 +19,16 @@ const types = {
 
 createServer(async (req, res) => {
   try {
+    if (req.method === 'POST' && req.url === '/api/read') {
+      // There is no AI on this computer, so the page falls back to the basic check.
+      const parts = [];
+      for await (const part of req) parts.push(part);
+      const body = Buffer.concat(parts);
+      const answer = await onRequestPost({ request: new Request(`http://${req.headers.host}/api/read`, { method: 'POST', body, headers: { Origin: req.headers.origin ?? '' } }), env: {} });
+      res.writeHead(answer.status, { 'Content-Type': 'application/json' });
+      res.end(await answer.text());
+      return;
+    }
     let path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     if (path.endsWith('/')) path += 'index.html';
     const file = normalize(join(root, path));

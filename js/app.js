@@ -1,4 +1,5 @@
 import { SIGNS, assess, scanMessage, agentQuestions, shareText } from './rules.js';
+import { MAX_LENGTH, combine, mask, replyTo, verify } from './reader.js';
 import { reveal } from './motion.js';
 import { react, idle, ending, warmUp } from './cast.js';
 import { mirror, highlight, scanning } from './demo.js';
@@ -166,7 +167,31 @@ function clearFound() {
   for (const note of document.querySelectorAll('.found')) note.hidden = true;
 }
 
-async function runScan() {
+/**
+ * Ask the smart check for signs the word list can't see. Numbers, emails and links
+ * are hidden before the message leaves. Returns null if it can't be reached.
+ */
+async function askSmart(message) {
+  try {
+    const text = mask(message).slice(0, MAX_LENGTH);
+    const response = await fetch('api/read', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+      signal: AbortSignal.timeout(14000),
+    });
+    if (!response.ok) return null;
+    // Same length as the original, so each quote points at the renter's own words.
+    return verify(text, await response.json()).map(({ id, quote }) => {
+      const at = text.indexOf(quote);
+      return { id, quote: message.slice(at, at + quote.length) };
+    });
+  } catch {
+    return null;
+  }
+}
+
+async function runScan(online) {
   const mine = ++job;
   const message = $('message').value.trim();
   const status = $('scan-status');
@@ -177,6 +202,7 @@ async function runScan() {
   }
   clearFound();
   finds.replaceChildren();
+  $('reply').hidden = true;
   $('go').hidden = true;
   update();
   if (!message) {
@@ -187,12 +213,12 @@ async function runScan() {
   mirror(message);
   scanning(true);
   $('key').dataset.busy = '';
-  await wait(1700);
+  const [smart] = await Promise.all([online ? askSmart(message) : [], wait(1700)]);
+  if (mine !== job) return;
   scanning(false);
   delete $('key').dataset.busy;
-  if (mine !== job) return;
 
-  const found = scanMessage(message);
+  const found = combine(scanMessage(message), smart ?? []);
   for (const { id, answer, quote } of found) {
     form.querySelector(`input[name="${id}"][value="${answer}"]`).checked = true;
     const note = $(`q-${id}`).querySelector('.found');
@@ -206,6 +232,11 @@ async function runScan() {
   status.textContent = found.length
     ? `${found.length} possible warning ${found.length === 1 ? 'sign' : 'signs'} found. We’ve filled in ${found.length === 1 ? 'that answer' : 'those answers'} for you to check.`
     : 'No common warning phrases found. That doesn’t clear the agent, so please answer the questions.';
+  if (!smart) status.textContent += ' Sabi check is busy, so this was the basic check.';
+  const answer = replyTo(message, found.map(({ id }) => id));
+  $('reply-text').textContent = answer;
+  $('reply-status').textContent = '';
+  $('reply').hidden = !answer;
   $('go').hidden = false;
   setTimeout(() => $('go').scrollIntoView({ block: 'nearest' }), 60);
   update();
@@ -216,6 +247,7 @@ async function typeExample() {
   const box = $('message');
   $('scan-status').textContent = '';
   $('finds').replaceChildren();
+  $('reply').hidden = true;
   if (moving) {
     for (let i = 0; i <= EXAMPLE.length; i += 3) {
       box.value = EXAMPLE.slice(0, i);
@@ -225,7 +257,7 @@ async function typeExample() {
     }
   }
   box.value = EXAMPLE;
-  runScan();
+  runScan(true);
 }
 
 /* ---------- Working it out, then the result ---------- */
@@ -326,7 +358,16 @@ form.reset();
 idle();
 show(0, false);
 
-$('scan').addEventListener('click', runScan);
+$('scan').addEventListener('click', () => runScan(true));
+$('private').addEventListener('click', () => runScan(false));
+$('reply-copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('reply-text').textContent);
+    $('reply-status').textContent = 'Copied.';
+  } catch {
+    $('reply-status').textContent = 'Press and hold the reply to copy it.';
+  }
+});
 $('example').addEventListener('click', typeExample);
 $('message').addEventListener('input', (event) => {
   job++;
@@ -371,6 +412,7 @@ $('restart').addEventListener('click', () => {
   clearFound();
   $('scan-status').textContent = '';
   $('finds').replaceChildren();
+  $('reply').hidden = true;
   $('go').hidden = true;
   openQuiz();
   form.scrollIntoView({ block: 'start' });

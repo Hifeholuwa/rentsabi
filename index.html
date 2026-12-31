@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#000000">
 <title>RentSabi: check a house agent before you pay</title>
@@ -113,16 +113,23 @@
             <textarea id="message" rows="2" maxlength="5000" placeholder="Paste the message here" aria-describedby="msg-p"></textarea>
             <div class="pad-row">
               <button class="text" type="button" id="example">Try an example</button>
-              <button class="btn" type="button" id="scan">Check it</button>
+              <button class="btn" type="button" id="scan">Sabi check</button>
             </div>
+            <p class="pad-note" id="msg-p">Sabi check uses AI online. Phone and account numbers are hidden first, and nothing is saved. <button class="text" type="button" id="private">Check on this device only</button></p>
           </div>
         </div>
       </div>
       <div class="found-list">
         <p id="scan-status" class="status" role="status"></p>
         <ul id="finds" class="sr"></ul>
+        <div class="reply" id="reply" hidden>
+          <h3>You can reply</h3>
+          <p id="reply-text"></p>
+          <button class="btn line" type="button" id="reply-copy">Copy reply</button>
+          <span class="status" id="reply-status" role="status"></span>
+        </div>
         <button class="btn" type="button" id="go" hidden>Continue to the questions</button>
-        <p class="fine" id="msg-p">Read on your device only. Never sent or saved. <a href="#quiz" id="jump">I don’t have a message</a></p>
+        <p class="fine"><a href="#quiz" id="jump">I don’t have a message</a></p>
       </div>
     </section>
 

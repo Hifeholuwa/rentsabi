@@ -205,7 +205,8 @@ const PATTERNS = {
   paperwork: [/\bno (receipt|agreement|paperwork)\b/i],
 };
 
-const NEGATED_BEFORE = /\b(no|not|never|without|don['’]?t|do not|zero|free)\b[^.!?\n]{0,22}$/i;
+// A comma ends it: “No wahala, send 50k to hold it” is still a warning.
+export const NEGATED_BEFORE = /\b(no|not|never|without|don['’]?t|do not|zero|free)\b[^.!?,\n]{0,22}$/i;
 
 /** Find likely warning signs in a message. Returns [{ id, answer, quote }]. */
 export function scanMessage(message = '') {
