@@ -14,7 +14,7 @@
 | Renters who delayed or stopped a payment | Follow-up question | At least 10 |
 | Renters who understood the result without help | User tests | 8 in 10 |
 
-RentSabi has no tracking, so results come from people who agree to take part.
+RentSabi counts daily totals only and never follows a person, so results about people come from those who agree to take part.
 
 **Current status:** new. No impact has been measured yet, and we will not claim any until it has.
 

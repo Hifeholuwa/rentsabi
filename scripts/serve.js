@@ -3,7 +3,10 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { onRequestPost } from '../functions/api/read.js';
+import { localDb } from './local-db.js';
+import { onRequestPost as read } from '../functions/api/read.js';
+import { onRequestPost as count } from '../functions/api/count.js';
+import { onRequestPost as numbers } from '../functions/api/numbers.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const port = Number(process.env.PORT) || 4173;
@@ -17,14 +20,18 @@ const types = {
   '.mp4': 'video/mp4',
 };
 
+const api = { '/api/read': read, '/api/count': count, '/api/numbers': numbers };
+// There is no AI on this computer, so the page falls back to the basic check.
+// The totals live in memory and this password works only here.
+const env = { DB: await localDb().catch(() => null), TOTALS_PASSWORD: 'only-for-local-testing' };
+
 createServer(async (req, res) => {
   try {
-    if (req.method === 'POST' && req.url === '/api/read') {
-      // There is no AI on this computer, so the page falls back to the basic check.
+    if (req.method === 'POST' && api[req.url]) {
       const parts = [];
       for await (const part of req) parts.push(part);
       const body = Buffer.concat(parts);
-      const answer = await onRequestPost({ request: new Request(`http://${req.headers.host}/api/read`, { method: 'POST', body, headers: { Origin: req.headers.origin ?? '' } }), env: {} });
+      const answer = await api[req.url]({ request: new Request(`http://${req.headers.host}${req.url}`, { method: 'POST', body, headers: { Origin: req.headers.origin ?? '' } }), env });
       res.writeHead(answer.status, { 'Content-Type': 'application/json' });
       res.end(await answer.text());
       return;

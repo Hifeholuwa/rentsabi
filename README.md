@@ -25,11 +25,11 @@ It never says that a person is a scammer, or that an agent or home is safe.
 
 ## Privacy
 
-Answers never leave the browser. A message leaves only when the renter presses **Sabi check**, with phone numbers, account numbers, emails and links hidden first, and it is not stored. A content security policy stops the page from contacting any other site. See [PRIVACY.md](PRIVACY.md).
+Answers never leave the browser. A message leaves only when the renter presses **Sabi check**, with phone numbers, account numbers, emails and links hidden first, and it is not stored. The site counts daily totals, such as visits and checks finished, with nothing about the visitor. A content security policy stops the page from contacting any other site. See [PRIVACY.md](PRIVACY.md).
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 20 or newer. There is nothing to install.
+You need [Node.js](https://nodejs.org) 20 or newer. There is nothing to install. The daily totals are kept in a Cloudflare D1 database (`db/schema.sql`). Without one, nothing is counted and the rest still works.
 
 ```
 npm start

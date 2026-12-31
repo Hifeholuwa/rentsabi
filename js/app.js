@@ -2,6 +2,7 @@ import { SIGNS, assess, scanMessage, agentQuestions, shareText } from './rules.j
 import { MAX_LENGTH, combine, mask, replyTo, verify } from './reader.js';
 import { reveal } from './motion.js';
 import { react, idle, ending, warmUp } from './cast.js';
+import { tell, countVisit } from './count.js';
 import { mirror, highlight, scanning } from './demo.js';
 
 const $ = (id) => document.getElementById(id);
@@ -209,6 +210,7 @@ async function runScan(online) {
     status.textContent = 'Paste a message first, or go straight to the questions.';
     return;
   }
+  tell('message');
   status.textContent = 'Reading the message…';
   mirror(message);
   scanning(true);
@@ -287,6 +289,7 @@ async function finish() {
     if (mine !== job) return;
   }
   renderResult(answers);
+  tell(assess(answers).level.id);
 }
 
 function group(title, className, items) {
@@ -357,6 +360,7 @@ renderQuestions();
 form.reset();
 idle();
 show(0, false);
+countVisit();
 
 $('scan').addEventListener('click', () => runScan(true));
 $('private').addEventListener('click', () => runScan(false));

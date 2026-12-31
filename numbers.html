@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en-NG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<title>Numbers | RentSabi</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/numbers.js"></script>
+</head>
+<body>
+<header class="top"><a class="brand" href="./" aria-label="RentSabi home"><img src="assets/logo.svg" alt="" width="680" height="210"></a></header>
+<main class="wrap numbers-page">
+  <h1>The numbers</h1>
+  <form id="open">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required maxlength="200">
+    <button class="btn" type="submit">Open</button>
+    <p id="open-status" role="status"></p>
+  </form>
+  <div id="numbers"></div>
+  <p class="fine" id="note" hidden>A visit is one opening of the home page. The same person can visit more than once, so visits are not the same as people. Some people are never counted because their browser asks sites not to track them.</p>
+</main>
+</body>
+</html>
