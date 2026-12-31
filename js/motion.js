@@ -57,7 +57,7 @@ function heroStory() {
 }
 
 function splitHeadings() {
-  for (const heading of document.querySelectorAll('.paste h2, .mid h2, .split h2, .read h1')) {
+  for (const heading of document.querySelectorAll('.why h2, .paste h2, .mid h2, .split h2, .read h1')) {
     let n = 0;
     for (const node of [...heading.childNodes]) {
       const host = node.nodeType === Node.TEXT_NODE ? node : node.firstChild;
