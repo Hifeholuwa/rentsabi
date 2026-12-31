@@ -179,7 +179,7 @@ th, td:first-child { font-weight: var(--title); }
   .hero video { object-position: 42% 50%; }
   .hero[data-beat="1"] video { object-position: 8% 50%; }
   .still { background-position: 62% 50%; }
-  .scrim { background: linear-gradient(to top, #000 27%, rgb(0 0 0 / .5) 38%, transparent 56%); }
+  .scrim { background: linear-gradient(#000 100px, transparent 210px), linear-gradient(to top, #000 27%, rgb(0 0 0 / .5) 38%, transparent 56%); }
   .hero[data-state="story"] .story { bottom: 13%; }
   .hero[data-beat="2"] video { object-position: 100% 50%; }
   .hero[data-beat="3"] video, .hero[data-beat="4"] video { object-position: 62% 50%; }
