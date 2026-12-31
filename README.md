@@ -15,7 +15,7 @@ Listing sites that check landlords only cover their own listings. RentSabi works
 ## What it does
 
 1. Reads a pasted message, in English or Pidgin, for common warning phrases.
-2. Asks 12 plain questions. "Not sure" is a valid answer and is never treated as a pass.
+2. Asks 12 plain questions, one at a time. A painted house leans further with every red flag. "Not sure" is a valid answer and is never treated as a pass.
 3. Shows a result, the reason for each warning, and questions to send the agent.
 4. Gives a checklist for before payment, and steps to take if money has already gone.
 
@@ -43,7 +43,8 @@ Plain HTML, CSS and JavaScript, with no build step and no dependencies, so it is
 | Path | Purpose |
 |---|---|
 | `js/rules.js` | Questions, points, message patterns and scoring |
-| `js/app.js` | Connects the rules to the page |
+| `js/app.js` | The message scan, the questions and the result |
+| `js/menu.js` | The phone menu |
 | `js/boot.js`, `js/motion.js` | The opening cartoon and scroll animations (decoration only) |
 | `tests/` | Tests for the rules |
 | `docs/sources.md` | Where the warning signs come from |
@@ -60,6 +61,6 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md), the [roadmap](ROADMAP.md) and the [impa
 
 Code and text: [MIT](LICENSE). Fonts: Sora and Archivo, under the SIL Open Font License, in `assets/fonts`. The design names Akira Expanded first, but it needs its own licence, so its files are not included. The logo is drawn as plain shapes for this project.
 
-The opening cartoon was made with Google Flow, an AI image and video tool, from a story written for RentSabi. Its characters are invented.
+The opening cartoon, and the house and goat cut from it, were made with Google Flow, an AI image and video tool, from a story written for RentSabi. Its characters are invented.
 
 Created by Ifeoluwa I. Areola. Contact: areolaiifeoluwa@gmail.com

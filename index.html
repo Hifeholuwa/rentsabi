@@ -12,17 +12,20 @@
 <link rel="stylesheet" href="css/style.css">
 <script src="js/boot.js"></script>
 <script type="module" src="js/app.js"></script>
+<script type="module" src="js/menu.js"></script>
 <script type="module" src="js/motion.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="./" aria-label="RentSabi home"><img src="assets/logo.svg" alt="" width="680" height="210"></a>
-  <nav aria-label="Main">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span class="sr">Menu</span><i></i><i></i></button>
+  <nav id="menu" aria-label="Main">
     <ul>
       <li><a href="checklist.html">Checklist</a></li>
       <li><a href="help.html">Already paid?</a></li>
       <li><a href="about.html">About</a></li>
+      <li class="only-menu"><a href="./#check">Check an agent</a></li>
     </ul>
   </nav>
   <a class="btn" href="./#check">Check an agent</a>
@@ -49,49 +52,73 @@
 
   <div class="wrap">
     <noscript><p class="note">The check needs JavaScript. You can still use the <a href="checklist.html">checklist</a> without it.</p></noscript>
+  </div>
 
-    <form id="check" autocomplete="off">
-      <section class="split" aria-labelledby="msg-h">
-        <div>
-          <h2 id="msg-h">Paste the agent’s <em>message</em></h2>
-          <p>We’ll look for warning signs and fill in some answers for you. No message? Go straight to the questions.</p>
-        </div>
-        <div class="card rise">
-          <label for="message">Message from WhatsApp, Facebook or SMS (optional)</label>
-          <textarea id="message" rows="6" maxlength="5000" aria-describedby="msg-p"></textarea>
-          <p class="fine" id="msg-p">The message is read on your device only. It is never sent or saved.</p>
-          <button class="btn line" type="button" id="scan">Find warning signs</button>
-          <p id="scan-status" class="status" role="status"></p>
-        </div>
-      </section>
-
-      <section aria-labelledby="q-h">
-        <div class="mid">
-          <h2 id="q-h">Answer what you <em>know</em></h2>
-          <p>Choose “Not sure” if you haven’t asked yet. We’ll turn it into a question for the agent.</p>
-        </div>
-        <div id="questions" class="questions"></div>
-        <div class="bar">
-          <p id="progress">0 of 12 answered</p>
-          <button class="btn" type="submit">See my result</button>
-        </div>
-      </section>
-    </form>
-
-    <section id="result" class="result" tabindex="-1" aria-labelledby="result-title" hidden>
-      <div class="verdict">
-        <div id="sign" class="sign">
-          <h2 id="result-title"></h2>
-          <p id="result-summary"></p>
-        </div>
-        <div class="actions">
-          <a class="btn" id="share" target="_blank" rel="noopener noreferrer" href="https://wa.me/">Share on WhatsApp</a>
-          <button class="btn line" type="button" id="restart">Check another home</button>
+  <form id="check" autocomplete="off">
+    <section class="wrap paste" aria-labelledby="msg-h">
+      <h2 id="msg-h">Paste the agent’s <em>message</em></h2>
+      <p class="rise">We’ll look for warning signs and fill in some answers for you.</p>
+      <div class="pad rise" id="pad">
+        <label class="sr" for="message">Message from WhatsApp, Facebook or SMS (optional)</label>
+        <textarea id="message" rows="5" maxlength="5000" placeholder="Paste a WhatsApp, Facebook or SMS message" aria-describedby="msg-p"></textarea>
+        <div class="pad-row">
+          <button class="text" type="button" id="example">Try an example</button>
+          <button class="btn" type="button" id="scan">Find warning signs</button>
         </div>
       </div>
-      <div id="result-body"></div>
+      <div class="found-list">
+        <p id="scan-status" class="status" role="status"></p>
+        <ul id="finds"></ul>
+        <button class="btn" type="button" id="go" hidden>Continue to the questions</button>
+      </div>
+      <p class="fine rise" id="msg-p">Read on your device only. Never sent or saved. <a href="#quiz" id="jump">I don’t have a message</a></p>
     </section>
-  </div>
+
+    <section id="quiz" class="quiz" data-step="ask" aria-labelledby="q-h">
+      <div class="quiz-in">
+        <div class="quiz-top">
+          <h2 id="q-h">Answer what you know</h2>
+          <p id="progress">1 of 12</p>
+          <div id="track" class="track" aria-hidden="true"></div>
+        </div>
+        <div class="quiz-stage" id="quiz-stage">
+          <div class="stage" id="stage" aria-hidden="true">
+            <div class="house"><div class="lean"><span></span></div></div>
+            <div class="goat"><span></span></div>
+            <div class="dust"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <div class="ask-side">
+          <p id="flags" class="flags" role="status">No red flags yet</p>
+          <div id="questions" class="questions"></div>
+          <div class="work" aria-hidden="true"><b id="work-count">00</b><p id="work-line"></p></div>
+          <div class="bar">
+            <button class="text" type="button" id="back">Back</button>
+            <button class="text" type="button" id="early" hidden>See result now</button>
+            <button class="btn line" type="submit" id="next">Skip</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </form>
+
+  <section id="result" class="result" tabindex="-1" aria-labelledby="result-title" hidden>
+    <div id="sign" class="verdict">
+      <div class="verdict-in">
+        <div class="verdict-text">
+          <h2 id="result-title"></h2>
+          <p id="result-summary"></p>
+          <div class="actions">
+            <a class="btn" id="share" target="_blank" rel="noopener noreferrer" href="https://wa.me/">Share on WhatsApp</a>
+            <button class="text" type="button" id="edit">Change my answers</button>
+            <button class="text" type="button" id="restart">Check another home</button>
+          </div>
+        </div>
+        <div class="result-stage" id="result-stage"></div>
+      </div>
+    </div>
+    <div class="wrap" id="result-body"></div>
+  </section>
 
   <section class="band" aria-labelledby="case-h">
     <p class="ghost" aria-hidden="true">Sabi</p>

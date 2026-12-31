@@ -57,7 +57,7 @@ function heroStory() {
 }
 
 function splitHeadings() {
-  for (const heading of document.querySelectorAll('.mid h2, .split h2, .read h1')) {
+  for (const heading of document.querySelectorAll('.paste h2, .mid h2, .split h2, .read h1')) {
     let n = 0;
     for (const node of [...heading.childNodes]) {
       const host = node.nodeType === Node.TEXT_NODE ? node : node.firstChild;
@@ -90,19 +90,20 @@ function countUp(node) {
   requestAnimationFrame(tick);
 }
 
-function reveals() {
-  if (!root.classList.contains('motion')) return;
-  splitHeadings();
-  const watch = new IntersectionObserver((entries) => {
+const watch = new IntersectionObserver((entries) => {
     for (const { isIntersecting, target } of entries) {
       if (!isIntersecting) continue;
       watch.unobserve(target);
       target.classList.add('in');
       if (target.matches('.stats div')) countUp(target.querySelector('dd'));
     }
-  }, { rootMargin: '0px 0px -8% 0px' });
-  for (const node of document.querySelectorAll('.words, .rise, fieldset, .stats div, .cards > li, .links li, .foot-logo')) watch.observe(node);
+}, { rootMargin: '0px 0px -8% 0px' });
+
+/** Bring elements in as they scroll into view. */
+export function reveal(nodes) {
+  if (root.classList.contains('motion')) for (const node of nodes) watch.observe(node);
 }
 
 heroStory();
-reveals();
+if (root.classList.contains('motion')) splitHeadings();
+reveal(document.querySelectorAll('.words, .rise, .stats div, .cards > li, .links li, .foot-logo'));

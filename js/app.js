@@ -1,9 +1,18 @@
 import { SIGNS, assess, scanMessage, agentQuestions, shareText } from './rules.js';
+import { reveal } from './motion.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('check');
+const quiz = $('quiz');
 const result = $('result');
+const stage = $('stage');
+const moving = document.documentElement.classList.contains('motion');
 const OPTIONS = [['yes', 'Yes'], ['no', 'No'], ['unsure', 'Not sure']];
+const EXAMPLE = 'Someone is ready to pay by 4pm today. Drop a small reservation fee to hold it before you come for inspection. Inspection form fee is 10k. Use my new account, the old one has issues.';
+let current = 0;
+let job = 0; // goes up whenever a running animation should be abandoned
+
+const wait = (ms) => new Promise((done) => setTimeout(done, moving ? ms : 0));
 
 // All text goes in through textContent, so pasted messages can never run as code.
 function el(tag, props = {}, ...children) {
@@ -12,59 +21,189 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
+/* ---------- Questions, one at a time ---------- */
+
 function renderQuestions() {
-  $('questions').replaceChildren(...SIGNS.map((sign) => {
+  $('questions').replaceChildren(...SIGNS.map((sign, i) => {
     const options = el('div', { className: 'opts' }, ...OPTIONS.map(([value, text]) =>
       el('label', {}, el('input', { type: 'radio', name: sign.id, value }), el('span', { textContent: text }))));
-    return el('fieldset', { id: `q-${sign.id}` },
-      el('legend', { textContent: sign.question }),
-      options,
-      el('p', { className: 'found', hidden: true }));
+    return el('fieldset', { id: `q-${sign.id}`, tabIndex: -1 },
+      el('legend', {}, el('b', { textContent: String(i + 1).padStart(2, '0') }), el('span', { textContent: sign.question })),
+      el('p', { className: 'found', hidden: true }),
+      options);
   }));
+  $('track').replaceChildren(...SIGNS.map(() => el('i')));
 }
+
+const cards = () => [...$('questions').children];
 
 function readAnswers() {
   const data = new FormData(form);
   return Object.fromEntries(SIGNS.map((s) => [s.id, data.get(s.id) ?? undefined]));
 }
 
-function updateProgress() {
-  const count = Object.values(readAnswers()).filter(Boolean).length;
-  $('progress').textContent = `${count} of ${SIGNS.length} answered`;
+const kind = (sign, answer) =>
+  !answer ? '' : answer === 'unsure' ? 'unsure' : answer === sign.risky ? 'flag' : 'clear';
+
+function update() {
+  const answers = readAnswers();
+  const kinds = SIGNS.map((s) => kind(s, answers[s.id]));
+  [...$('track').children].forEach((bar, i) => {
+    bar.className = kinds[i];
+    bar.toggleAttribute('data-now', i === current);
+  });
+  const flags = kinds.filter((k) => k === 'flag').length;
+  const points = SIGNS.reduce((sum, s, i) => sum + (kinds[i] === 'flag' ? s.points : 0), 0);
+  // Every red flag makes the painted house lean further.
+  stage.style.setProperty('--lean', `${-Math.min(15, points / 7)}deg`);
+  $('flags').textContent = flags ? `${flags} red ${flags === 1 ? 'flag' : 'flags'}` : 'No red flags yet';
+  $('flags').classList.toggle('hot', flags > 0);
+  $('progress').textContent = `${current + 1} of ${SIGNS.length}`;
+  $('back').disabled = current === 0;
+  const last = current === SIGNS.length - 1;
+  $('next').textContent = last ? 'See my result' : kinds[current] ? 'Next' : 'Skip';
+  $('early').hidden = last || !kinds.some(Boolean);
 }
+
+function show(index, focus = true) {
+  current = Math.max(0, Math.min(SIGNS.length - 1, index));
+  cards().forEach((card, i) => {
+    card.dataset.at = i < current ? 'past' : i > current ? 'next' : 'now';
+    card.inert = i !== current;
+  });
+  update();
+  if (focus) cards()[current].focus({ preventScroll: true });
+}
+
+function shake() {
+  if (!moving) return;
+  stage.classList.remove('hit');
+  void stage.offsetWidth; // restart the animation
+  stage.classList.add('hit');
+  navigator.vibrate?.(35);
+}
+
+async function advance() {
+  const mine = ++job;
+  const answer = readAnswers()[SIGNS[current].id];
+  await wait(kind(SIGNS[current], answer) === 'flag' ? 950 : 420);
+  if (mine !== job) return;
+  if (current === SIGNS.length - 1) finish();
+  else show(current + 1);
+}
+
+function openQuiz(index = 0) {
+  job++;
+  result.hidden = true;
+  quiz.hidden = false;
+  quiz.dataset.step = 'ask';
+  $('quiz-stage').append(stage);
+  delete stage.dataset.level;
+  show(index, false);
+  quiz.scrollIntoView({ block: 'start' });
+  cards()[current].focus({ preventScroll: true });
+}
+
+/* ---------- The message ---------- */
 
 function clearFound() {
   for (const note of document.querySelectorAll('.found')) note.hidden = true;
 }
 
-function runScan() {
+async function runScan() {
+  const mine = ++job;
   const message = $('message').value.trim();
   const status = $('scan-status');
+  const finds = $('finds');
   // Undo answers filled in by an earlier scan, so two messages never get mixed.
   for (const note of document.querySelectorAll('.found:not([hidden])')) {
     for (const input of note.parentElement.querySelectorAll('input')) input.checked = false;
   }
   clearFound();
-  updateProgress();
+  finds.replaceChildren();
+  $('go').hidden = true;
+  update();
   if (!message) {
     status.textContent = 'Paste a message first, or go straight to the questions.';
     return;
   }
+  status.textContent = 'Reading the message…';
+  $('pad').classList.add('reading');
+  await wait(1500);
+  $('pad').classList.remove('reading');
+  if (mine !== job) return;
+
   const found = scanMessage(message);
   for (const { id, answer, quote } of found) {
     form.querySelector(`input[name="${id}"][value="${answer}"]`).checked = true;
     const note = $(`q-${id}`).querySelector('.found');
-    note.textContent = `Filled in from the message: “${quote}”. Change it if that’s wrong.`;
+    note.textContent = `From the message: “${quote}”. Change it if that’s wrong.`;
     note.hidden = false;
   }
+  finds.replaceChildren(...found.map(({ quote }, i) => {
+    const item = el('li', { textContent: `“${quote}”` });
+    item.style.setProperty('--n', i);
+    return item;
+  }));
   status.textContent = found.length
-    ? `${found.length} possible warning ${found.length === 1 ? 'sign' : 'signs'} found and filled in below. Check them, then answer the rest.`
+    ? `${found.length} possible warning ${found.length === 1 ? 'sign' : 'signs'} found. We’ve filled in ${found.length === 1 ? 'that answer' : 'those answers'} for you to check.`
     : 'No common warning phrases found. That doesn’t clear the agent, so please answer the questions.';
-  updateProgress();
+  $('go').hidden = false;
+  setTimeout(() => $('go').scrollIntoView({ block: 'center' }), 60);
+  update();
 }
 
-function renderResult() {
-  const outcome = assess(readAnswers());
+async function typeExample() {
+  const mine = ++job;
+  const box = $('message');
+  $('scan-status').textContent = '';
+  $('finds').replaceChildren();
+  if (moving) {
+    for (let i = 0; i <= EXAMPLE.length; i += 3) {
+      box.value = EXAMPLE.slice(0, i);
+      await wait(16);
+      if (mine !== job) return;
+    }
+  }
+  box.value = EXAMPLE;
+  runScan();
+}
+
+/* ---------- Working it out, then the result ---------- */
+
+async function finish() {
+  const mine = ++job;
+  const answers = readAnswers();
+  if (moving) {
+    // A quick replay of the renter's own answers before the verdict.
+    quiz.dataset.step = 'work';
+    const bars = [...$('track').children];
+    bars.forEach((bar) => { bar.className = ''; bar.removeAttribute('data-now'); });
+    $('work-line').textContent = 'Going through your answers';
+    for (const [i, sign] of SIGNS.entries()) {
+      const k = kind(sign, answers[sign.id]);
+      bars[i].className = k || 'unsure';
+      $('work-count').textContent = String(i + 1).padStart(2, '0');
+      if (k === 'flag') {
+        $('work-line').textContent = sign.warning;
+        shake();
+      }
+      await wait(k === 'flag' ? 420 : 130);
+      if (mine !== job) return;
+    }
+    await wait(350);
+    if (mine !== job) return;
+  }
+  renderResult(answers);
+}
+
+function group(title, className, items) {
+  return el('section', { className },
+    el('h3', { textContent: title }), items);
+}
+
+function renderResult(answers) {
+  const outcome = assess(answers);
   const { level, warnings, unknowns } = outcome;
   $('sign').dataset.level = level.id;
   $('result-title').textContent = level.title;
@@ -74,24 +213,21 @@ function renderResult() {
   body.replaceChildren();
 
   if (warnings.length) {
-    body.append(
-      el('h3', { textContent: warnings.length === 1 ? '1 warning sign' : `${warnings.length} warning signs` }),
-      el('ul', { className: 'signs' }, ...warnings.map((s) =>
-        el('li', {}, el('strong', { textContent: s.warning }), el('p', { textContent: s.why })))));
+    body.append(group(warnings.length === 1 ? '1 warning sign' : `${warnings.length} warning signs`, 'signs',
+      el('ul', {}, ...warnings.map((s) =>
+        el('li', {}, el('strong', { textContent: s.warning }), el('p', { textContent: s.why }))))));
   }
 
   const own = [...warnings, ...unknowns].filter((s) => s.askSelf);
   if (own.length) {
-    body.append(
-      el('h3', { textContent: 'Check these yourself' }),
-      el('ul', {}, ...own.map((s) => el('li', { textContent: s.ask }))));
+    body.append(group('Check these yourself', 'own', el('ul', {}, ...own.map((s) => el('li', { textContent: s.ask })))));
   }
 
   const questions = agentQuestions(outcome);
   if (questions.length) {
     const status = el('p', { className: 'status' });
     status.setAttribute('role', 'status');
-    const copy = el('button', { type: 'button', className: 'btn alt', textContent: 'Copy questions' });
+    const copy = el('button', { type: 'button', className: 'btn line', textContent: 'Copy questions' });
     copy.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(questions.map((q, i) => `${i + 1}. ${q}`).join('\n'));
@@ -100,44 +236,72 @@ function renderResult() {
         status.textContent = 'Your browser blocked copying. Press and hold the questions to copy them.';
       }
     });
-    body.append(
-      el('h3', { textContent: 'Ask the agent' }),
-      el('ol', {}, ...questions.map((q) => el('li', { textContent: q }))),
-      copy, status);
+    const chat = group('Ask the agent', 'chat', el('ol', {}, ...questions.map((q) => el('li', { textContent: q }))));
+    chat.append(copy, status);
+    body.append(chat);
   }
 
   const link = location.protocol === 'https:' ? location.origin + location.pathname : '';
   $('share').href = `https://wa.me/?text=${encodeURIComponent(shareText(outcome, link))}`;
+
+  quiz.hidden = true;
   result.hidden = false;
+  $('result-stage').append(stage);
+  stage.classList.remove('hit');
+  void stage.offsetWidth; // start from the leaning house, then let it fall
+  stage.dataset.level = level.id;
+  if (level.id === 'high') navigator.vibrate?.([40, 60, 120]);
   result.focus({ preventScroll: true });
-  result.scrollIntoView({ block: 'start' });
+  result.scrollIntoView({ block: 'start', behavior: 'instant' });
+  reveal(body.querySelectorAll('h3, li'));
 }
+
+/* ---------- Wiring ---------- */
 
 renderQuestions();
 form.reset();
-updateProgress();
+show(0, false);
 
-$('scan').addEventListener('click', () => {
-  result.hidden = true;
-  runScan();
-});
-form.addEventListener('change', (event) => {
+$('scan').addEventListener('click', runScan);
+$('example').addEventListener('click', typeExample);
+$('message').addEventListener('input', () => { job++; });
+for (const id of ['go', 'jump']) {
+  $(id).addEventListener('click', (event) => {
+    event.preventDefault();
+    openQuiz();
+  });
+}
+
+$('questions').addEventListener('change', (event) => {
   // Once the renter picks an answer themselves, it is theirs, not the scan's.
-  const note = event.target.closest('fieldset')?.querySelector('.found');
-  if (note) note.hidden = true;
-  result.hidden = true; // an old result must not sit under new answers
-  updateProgress();
+  const note = event.target.closest('fieldset').querySelector('.found');
+  note.hidden = true;
+  update();
+  const sign = SIGNS[current];
+  if (kind(sign, readAnswers()[sign.id]) === 'flag') shake();
 });
+$('questions').addEventListener('click', (event) => {
+  // A tap moves on by itself. Arrow keys also "click" radios, but with detail 0,
+  // so keyboard users can look through the options and press Next when ready.
+  if (event.target.matches('input') && event.detail > 0) advance();
+});
+$('back').addEventListener('click', () => { job++; show(current - 1); });
+$('early').addEventListener('click', finish);
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  renderResult();
+  if (quiz.dataset.step === 'work') return;
+  job++;
+  if (current === SIGNS.length - 1) finish();
+  else show(current + 1);
 });
+$('edit').addEventListener('click', () => openQuiz());
 $('restart').addEventListener('click', () => {
   form.reset();
   clearFound();
-  result.hidden = true;
   $('scan-status').textContent = '';
-  updateProgress();
+  $('finds').replaceChildren();
+  $('go').hidden = true;
+  openQuiz();
   form.scrollIntoView({ block: 'start' });
   $('message').focus({ preventScroll: true });
 });
