@@ -1,5 +1,6 @@
 import { SIGNS, assess, scanMessage, agentQuestions, shareText } from './rules.js';
 import { reveal } from './motion.js';
+import { react, idle, ending } from './cast.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('check');
@@ -56,13 +57,63 @@ function update() {
   const points = SIGNS.reduce((sum, s, i) => sum + (kinds[i] === 'flag' ? s.points : 0), 0);
   // Every red flag makes the painted house lean further.
   stage.style.setProperty('--lean', `${-Math.min(15, points / 7)}deg`);
-  $('flags').textContent = flags ? `${flags} red ${flags === 1 ? 'flag' : 'flags'}` : 'No red flags yet';
-  $('flags').classList.toggle('hot', flags > 0);
+  const greens = kinds.filter((k) => k === 'clear').length;
+  tally('reds', flags);
+  tally('greens', greens);
   $('progress').textContent = `${current + 1} of ${SIGNS.length}`;
   $('back').disabled = current === 0;
   const last = current === SIGNS.length - 1;
   $('next').textContent = last ? 'See my result' : kinds[current] ? 'Next' : 'Skip';
   $('early').hidden = last || !kinds.some(Boolean);
+}
+
+function tally(id, count) {
+  const pill = $(id);
+  const number = pill.querySelector('b');
+  if (number.textContent === String(count)) return;
+  number.textContent = count;
+  number.nextSibling.textContent = ` ${id === 'reds' ? 'red' : 'green'} ${count === 1 ? 'flag' : 'flags'}`;
+  pill.classList.toggle('on', count > 0);
+}
+
+/** How many answers in a row, ending here, are of the same kind. */
+function streak() {
+  const answers = readAnswers();
+  const mine = kind(SIGNS[current], answers[SIGNS[current].id]);
+  let run = 1;
+  while (current - run >= 0 && kind(SIGNS[current - run], answers[SIGNS[current - run].id]) === mine) run++;
+  return run;
+}
+
+/** A small flag flies from the tapped answer to its counter. */
+function throwFlag(from, k) {
+  if (!moving || k === 'unsure') return;
+  const start = from.getBoundingClientRect();
+  const pill = $(k === 'flag' ? 'reds' : 'greens');
+  const end = pill.getBoundingClientRect(); // may be mid-stamp, so aim from its centre
+  const flag = el('i', { className: `fly ${k}` });
+  document.body.append(flag);
+  const x = start.left + start.width / 2;
+  const y = start.top;
+  const dx = end.left + (end.width - pill.offsetWidth) / 2 + 12 - x;
+  const dy = end.top + (end.height - pill.offsetHeight) / 2 + 9 - y;
+  flag.style.left = `${x}px`;
+  flag.style.top = `${y}px`;
+  flag.animate([
+    { transform: 'translate(0, 0) scale(.6)', opacity: 0 },
+    { transform: `translate(${dx * 0.3}px, ${dy * 0.5 - 70}px) scale(2.4) rotate(-18deg)`, opacity: 1, offset: 0.4 },
+    { transform: `translate(${dx}px, ${dy}px) scale(.7) rotate(0)`, opacity: 1 },
+  ], { duration: 720, easing: 'cubic-bezier(.4, 0, .2, 1)' }).finished.finally(() => flag.remove());
+}
+
+function perform(input) {
+  const k = kind(SIGNS[current], input.value);
+  const run = streak();
+  react(k, run);
+  throwFlag(input.parentElement, k);
+  const combo = $('combo');
+  combo.textContent = run > 2 && k !== 'unsure' ? `${run} in a row` : '';
+  combo.className = `combo ${k}`;
 }
 
 function show(index, focus = true) {
@@ -86,7 +137,7 @@ function shake() {
 async function advance() {
   const mine = ++job;
   const answer = readAnswers()[SIGNS[current].id];
-  await wait(kind(SIGNS[current], answer) === 'flag' ? 950 : 420);
+  await wait({ flag: 1250, clear: 1050, unsure: 900 }[kind(SIGNS[current], answer)]);
   if (mine !== job) return;
   if (current === SIGNS.length - 1) finish();
   else show(current + 1);
@@ -100,6 +151,7 @@ function openQuiz(index = 0) {
   $('quiz-stage').append(stage);
   delete stage.dataset.level;
   show(index, false);
+  idle();
   quiz.scrollIntoView({ block: 'start' });
   cards()[current].focus({ preventScroll: true });
 }
@@ -129,8 +181,10 @@ async function runScan() {
   }
   status.textContent = 'Reading the message…';
   $('pad').classList.add('reading');
+  $('key').dataset.busy = '';
   await wait(1500);
   $('pad').classList.remove('reading');
+  delete $('key').dataset.busy;
   if (mine !== job) return;
 
   const found = scanMessage(message);
@@ -140,6 +194,7 @@ async function runScan() {
     note.textContent = `From the message: “${quote}”. Change it if that’s wrong.`;
     note.hidden = false;
   }
+  $('key').toggleAttribute('data-hot', found.length > 0);
   finds.replaceChildren(...found.map(({ quote }, i) => {
     const item = el('li', { textContent: `“${quote}”` });
     item.style.setProperty('--n', i);
@@ -187,8 +242,9 @@ async function finish() {
       if (k === 'flag') {
         $('work-line').textContent = sign.warning;
         shake();
-      }
-      await wait(k === 'flag' ? 420 : 130);
+        react('flag', 1);
+      } else if (k === 'clear') react('clear', 1);
+      await wait(k === 'flag' ? 480 : 190);
       if (mine !== job) return;
     }
     await wait(350);
@@ -250,6 +306,8 @@ function renderResult(answers) {
   stage.classList.remove('hit');
   void stage.offsetWidth; // start from the leaning house, then let it fall
   stage.dataset.level = level.id;
+  $('combo').textContent = '';
+  ending(level.id);
   if (level.id === 'high') navigator.vibrate?.([40, 60, 120]);
   result.focus({ preventScroll: true });
   result.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -258,9 +316,11 @@ function renderResult(answers) {
 
 /* ---------- Wiring ---------- */
 
+$('key') ?? $('msg-h').before(el('i', { id: 'key', hidden: true })); // no WebGL
 renderQuestions();
 form.reset();
 show(0, false);
+idle();
 
 $('scan').addEventListener('click', runScan);
 $('example').addEventListener('click', typeExample);
@@ -279,6 +339,7 @@ $('questions').addEventListener('change', (event) => {
   update();
   const sign = SIGNS[current];
   if (kind(sign, readAnswers()[sign.id]) === 'flag') shake();
+  perform(event.target);
 });
 $('questions').addEventListener('click', (event) => {
   // A tap moves on by itself. Arrow keys also "click" radios, but with detail 0,

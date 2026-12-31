@@ -11,6 +11,7 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/boot.js"></script>
+<script type="module" src="js/chrome.js"></script>
 <script type="module" src="js/app.js"></script>
 <script type="module" src="js/menu.js"></script>
 <script type="module" src="js/motion.js"></script>
@@ -54,8 +55,11 @@
     <noscript><p class="note">The check needs JavaScript. You can still use the <a href="checklist.html">checklist</a> without it.</p></noscript>
   </div>
 
+  <div class="shout" aria-hidden="true"><p>Pay now, view later</p><p>Somebody is coming by 4pm</p></div>
+
   <form id="check" autocomplete="off">
     <section class="wrap paste" aria-labelledby="msg-h">
+      <canvas class="chrome" id="key" data-chrome="key" aria-hidden="true"></canvas>
       <h2 id="msg-h">Paste the agent’s <em>message</em></h2>
       <p class="rise">We’ll look for warning signs and fill in some answers for you.</p>
       <div class="pad rise" id="pad">
@@ -86,10 +90,14 @@
             <div class="house"><div class="lean"><span></span></div></div>
             <div class="goat"><span></span></div>
             <div class="dust"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="person emeka" id="emeka" data-pose="0"><i></i><p class="say"></p></div>
+            <div class="person agent" id="agent" data-pose="0"><i></i><p class="say"></p></div>
+            <div class="slipper"></div>
+            <p id="combo" class="combo"></p>
           </div>
         </div>
         <div class="ask-side">
-          <p id="flags" class="flags" role="status">No red flags yet</p>
+          <p id="flags" class="flags" role="status"><span id="reds" class="red"><b>0</b> red flags</span><span id="greens" class="green"><b>0</b> green flags</span></p>
           <div id="questions" class="questions"></div>
           <div class="work" aria-hidden="true"><b id="work-count">00</b><p id="work-line"></p></div>
           <div class="bar">
@@ -120,19 +128,25 @@
     <div class="wrap" id="result-body"></div>
   </section>
 
-  <section class="band" aria-labelledby="case-h">
-    <p class="ghost" aria-hidden="true">Sabi</p>
-    <div class="wrap">
-      <div class="mid">
-        <h2 id="case-h">One home. Many <em>victims.</em></h2>
-        <p>In February 2026, Lagos police said one woman posed as the owner of a duplex in Ajah and took rent from would-be tenants.</p>
+  <section class="case" aria-labelledby="case-h">
+    <div class="case-in">
+      <h2 class="case-top" id="case-h">It happened in Ajah, Lagos</h2>
+      <div class="beat" data-beat="0">
+        <span class="case-house" aria-hidden="true"></span>
+        <p class="big">1 duplex</p>
+        <p>In February 2026, Lagos police said a woman posed as the owner and rented it out.</p>
       </div>
-      <dl class="stats">
-        <div><dt>duplex offered for rent</dt><dd>1</dd></div>
-        <div><dt>people or more said to have paid for it</dt><dd>13</dd></div>
-        <div><dt>reported lost, in total</dt><dd>₦35m</dd></div>
-      </dl>
-      <p class="fine mid">These are police allegations, reported by <a href="https://www.vanguardngr.com/2026/02/lagos-police-apprehend-woman-over-alleged-rent-rice-fraud-schemes/" rel="noopener noreferrer">Vanguard</a>.</p>
+      <div class="beat" data-beat="1">
+        <div class="crowd" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="big"><span id="crowd-n">13</span> people</p>
+        <p>At least 13 would-be tenants were said to have paid rent for the same home.</p>
+      </div>
+      <div class="beat" data-beat="2">
+        <canvas class="chrome" data-chrome="coin" aria-hidden="true"></canvas>
+        <p class="big"><span class="naira"><i aria-hidden="true">N</i><span class="sr">₦</span></span><span id="lost-n">35</span>m</p>
+        <p>Reported lost, in total.</p>
+      </div>
+      <p class="case-end">These are police allegations, reported by <a href="https://www.vanguardngr.com/2026/02/lagos-police-apprehend-woman-over-alleged-rent-rice-fraud-schemes/" rel="noopener noreferrer">Vanguard</a>.</p>
     </div>
   </section>
 

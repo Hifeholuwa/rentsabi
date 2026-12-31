@@ -78,16 +78,34 @@ function splitHeadings() {
   }
 }
 
-function countUp(node) {
-  const [, before, number, after] = node.textContent.match(/^(\D*)(\d+)(\D*)$/) ?? [];
-  if (!number || Number(number) < 2) return;
-  const start = performance.now();
-  const tick = (now) => {
-    const t = Math.min(1, (now - start) / 1400);
-    node.textContent = before + Math.round(number * (1 - (1 - t) ** 4)) + after;
-    if (t < 1) requestAnimationFrame(tick);
+/** The case story: the section stays put while scrolling moves it from one fact to the next. */
+function caseStory() {
+  const section = document.querySelector('.case');
+  if (!section) return;
+  const crowd = [...section.querySelectorAll('.crowd i')];
+  const people = document.getElementById('crowd-n');
+  const lost = document.getElementById('lost-n');
+  const part = (value, from, to) => Math.max(0, Math.min(1, (value - from) / (to - from)));
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const { top, height } = section.getBoundingClientRect();
+    if (top > innerHeight || top + height < 0) return;
+    const p = part(-top, 0, height - innerHeight);
+    section.dataset.beat = p < 0.27 ? 0 : p < 0.68 ? 1 : 2;
+    section.style.setProperty('--p', p.toFixed(3));
+    const paid = Math.max(1, Math.round(part(p, 0.3, 0.6) * 13));
+    people.textContent = paid;
+    crowd.forEach((person, i) => person.classList.toggle('paid', i < paid));
+    lost.textContent = Math.round(part(p, 0.66, 0.86) * 35);
   };
-  requestAnimationFrame(tick);
+  addEventListener('scroll', () => {
+    if (!queued) requestAnimationFrame(update);
+    queued = true;
+  }, { passive: true });
+  addEventListener('resize', update);
+  section.classList.add('live');
+  update();
 }
 
 const watch = new IntersectionObserver((entries) => {
@@ -95,7 +113,6 @@ const watch = new IntersectionObserver((entries) => {
       if (!isIntersecting) continue;
       watch.unobserve(target);
       target.classList.add('in');
-      if (target.matches('.stats div')) countUp(target.querySelector('dd'));
     }
 }, { rootMargin: '0px 0px -8% 0px' });
 
@@ -105,5 +122,8 @@ export function reveal(nodes) {
 }
 
 heroStory();
-if (root.classList.contains('motion')) splitHeadings();
-reveal(document.querySelectorAll('.words, .rise, .stats div, .cards > li, .links li, .foot-logo'));
+if (root.classList.contains('motion')) {
+  splitHeadings();
+  caseStory();
+}
+reveal(document.querySelectorAll('.words, .rise, .cards > li, .links li, .foot-logo'));
