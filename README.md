@@ -55,6 +55,6 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md), the [roadmap](ROADMAP.md) and the [impa
 
 ## Licence
 
-Code and text: [MIT](LICENSE). Fonts: SIL Open Font License, in `assets/fonts`.
+Code and text: [MIT](LICENSE). Fonts: Sora and Archivo, under the SIL Open Font License, in `assets/fonts`. The design names Akira Expanded first, but it needs its own licence, so its files are not included.
 
 Created by Ifeoluwa I. Areola. Contact: areolaiifeoluwa@gmail.com

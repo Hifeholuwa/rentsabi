@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#b3201a">
+<meta name="theme-color" content="#000000">
 <title>About RentSabi: scoring and privacy</title>
 <meta name="description" content="How RentSabi scores warning signs, what it can’t do and how it protects your privacy.">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
@@ -14,53 +14,63 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="34" height="34">RentSabi</a>
+  <a class="brand" href="./" aria-label="RentSabi home"><img src="assets/logo.svg" alt="" width="28" height="28"><span>Rent<b>Sabi</b></span></a>
   <nav aria-label="Main">
     <ul>
-      <li><a href="./">Check</a></li>
       <li><a href="checklist.html">Checklist</a></li>
       <li><a href="help.html">Already paid?</a></li>
       <li><a href="about.html" aria-current="page">About</a></li>
     </ul>
   </nav>
+  <a class="btn" href="./#check">Check an agent</a>
 </header>
-<main id="main" class="page read">
-  <h1>About RentSabi</h1>
-  <p class="lead">“Sabi” means “to know” in Nigerian Pidgin. RentSabi helps you know what to check before you hand over your rent.</p>
-  <p>Many renters meet agents through WhatsApp, Facebook or a friend of a friend, where nobody has checked the listing. RentSabi works for any home, wherever you found it. It’s free and open source.</p>
+<main id="main" class="wrap read">
+  <h1>Sabi means to <em>know</em></h1>
+  <p class="lead">“Sabi” is Nigerian Pidgin. RentSabi helps you know what to check before you hand over your rent. It works for any home, wherever you found it. It’s free and open source.</p>
 
-  <h2 id="scoring">How scoring works</h2>
-  <p>Each warning sign adds points. Signs seen in serious rent scams add more.</p>
-  <table>
-    <thead><tr><th scope="col">Result</th><th scope="col">When you see it</th></tr></thead>
-    <tbody>
-      <tr><td>Don’t pay yet</td><td>40 points or more</td></tr>
-      <tr><td>Be careful</td><td>20 to 39 points, or one smaller sign with almost everything else answered</td></tr>
-      <tr><td>Not enough information yet</td><td>Under 20 points, with three or more things you don’t know</td></tr>
-      <tr><td>Few warning signs found</td><td>No warning signs, and almost everything answered</td></tr>
-    </tbody>
-  </table>
-  <p>The points are our own judgement, based on published reports of rent scams. They haven’t yet been tested on a large number of real cases.</p>
+  <section class="split" id="scoring">
+    <h2>How scoring works</h2>
+    <div class="card">
+      <p>Each warning sign adds points. Signs seen in serious rent scams add more.</p>
+      <table>
+        <thead><tr><th scope="col">Result</th><th scope="col">When you see it</th></tr></thead>
+        <tbody>
+          <tr><td>Don’t pay yet</td><td>40 points or more</td></tr>
+          <tr><td>Be careful</td><td>20 to 39 points, or one smaller sign with almost everything else answered</td></tr>
+          <tr><td>Not enough information yet</td><td>Under 20 points, with three or more things you don’t know</td></tr>
+          <tr><td>Few warning signs found</td><td>No warning signs, and almost everything answered</td></tr>
+        </tbody>
+      </table>
+      <p>The points are our own judgement, based on published reports of rent scams. They haven’t yet been tested on a large number of real cases.</p>
+    </div>
+  </section>
 
-  <h2>What it can’t do</h2>
-  <ul>
-    <li>It can’t prove that someone is a scammer, or that they’re genuine.</li>
-    <li>It doesn’t check identities, bank accounts or property records.</li>
-    <li>It isn’t legal advice.</li>
-  </ul>
+  <section class="split">
+    <h2>What it can’t do</h2>
+    <ul class="card">
+      <li>It can’t prove that someone is a scammer, or that they’re genuine.</li>
+      <li>It doesn’t check identities, bank accounts or property records.</li>
+      <li>It isn’t legal advice.</li>
+    </ul>
+  </section>
 
-  <h2 id="privacy">Privacy</h2>
-  <ul>
-    <li>Messages and answers are processed on your device. We never receive them.</li>
-    <li>There are no accounts, cookies, ads or tracking.</li>
-    <li>Closing or refreshing the page clears everything.</li>
-    <li>If you choose to share a result on WhatsApp, only the result and warning signs are included, not the agent’s message.</li>
-    <li>The company hosting this website may keep standard visit logs, such as IP addresses.</li>
-  </ul>
+  <section class="split" id="privacy">
+    <h2>Privacy</h2>
+    <ul class="card">
+      <li>Messages and answers are processed on your device. We never receive them.</li>
+      <li>There are no accounts, cookies, ads or tracking.</li>
+      <li>Closing or refreshing the page clears everything.</li>
+      <li>If you choose to share a result on WhatsApp, only the result and warning signs are included, not the agent’s message.</li>
+      <li>The company hosting this website may keep standard visit logs, such as IP addresses.</li>
+    </ul>
+  </section>
 </main>
 <footer class="foot">
-  <p>RentSabi gives guidance, not proof. It can miss a scam, and a genuine agent can show warning signs.</p>
-  <p><a href="about.html#privacy">Privacy</a> <a href="about.html#scoring">How scoring works</a></p>
+  <div class="foot-in">
+    <p>RentSabi gives guidance, not proof. It can miss a scam, and a genuine agent can show warning signs.</p>
+    <p class="foot-links"><a href="about.html#scoring">How scoring works</a> <a href="about.html#privacy">Privacy</a></p>
+  </div>
+  <p class="wordmark" aria-hidden="true">RentSabi</p>
 </footer>
 </body>
 </html>
